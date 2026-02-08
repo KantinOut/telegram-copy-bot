@@ -1,33 +1,34 @@
 from telethon import TelegramClient, events
-import os
 
-api_id = int(os.environ.get("API_ID"))
-api_hash = os.environ.get("API_HASH")
+api_id = int(os.getenv("API_ID"))
+api_hash = os.getenv("API_HASH")
 
-SOURCE_CHANNEL = os.environ.get("SOURCE_CHANNEL")
-TARGET_CHANNEL = os.environ.get("TARGET_CHANNEL")
+session_name = "session"
 
-FOOTER = os.environ.get("FOOTER", "\n\n@b_kanalı")
+SOURCE_CHANNELS = [
+    "monocler_333",
+    "mtletse",
+    "boucy_meatballs",
+]
 
-client = TelegramClient("session", api_id, api_hash)
+TARGET_CHANNEL = "lifelesman"
+TAG = "@lifelesman"
 
-@client.on(events.NewMessage(chats=SOURCE_CHANNEL))
+client = TelegramClient(session_name, api_id, api_hash)
+
+@client.on(events.NewMessage(chats=SOURCE_CHANNELS))
 async def handler(event):
-    msg = event.message
-
     try:
-        if msg.text:
-            new_text = msg.text + FOOTER
-            await client.send_message(TARGET_CHANNEL, new_text)
+        msg = event.message
 
-        elif msg.media:
-            caption = msg.text or ""
-            caption = caption + FOOTER
+        if msg.media:
             await client.send_file(
                 TARGET_CHANNEL,
                 msg.media,
-                caption=caption
+                caption=TAG
             )
+        else:
+            pass
 
     except Exception as e:
         print("ERROR:", e)
